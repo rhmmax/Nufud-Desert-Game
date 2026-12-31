@@ -22,7 +22,13 @@ const wheels=[];
 for(const x of [-.88,.88])for(const z of [-.95,1.02]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.27,18),dark);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);w.castShadow=true;truck.add(w);wheels.push(w)}
 truck.position.set(0,height(0,0)+.25,0);
 const flag=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,4,8),new THREE.MeshStandardMaterial({color:0xeee5d4}));pole.position.y=2;flag.add(pole);const cloth=cube(flag,new THREE.MeshStandardMaterial({color:0x27713d,side:THREE.DoubleSide}),.48,3.45,0,.95,.48,.04);flag.position.set(7,height(7,-34),-34);scene.add(flag);
-let speed=0,heading=0,steer=0,gas=false,brake=false;const keys={};
+let speed=0,heading=0,steer=0,gas=false,brake=false;
+let lateralDrift=0,bodyRoll=0,suspensionPhase=0;
+const keys={};
+const dustMat=new THREE.MeshBasicMaterial({color:0xd6a064,transparent:true,opacity:.48,depthWrite:false});
+const dust=[];
+for(let i=0;i<28;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.12+Math.random()*.18,6,5),dustMat);p.visible=false;scene.add(p);dust.push({mesh:p,life:0})}
+let dustIndex=0;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 function hold(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();fn(true);el.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>fn(false))}
 hold('gas',v=>gas=v);hold('brake',v=>brake=v);hold('left',v=>{if(v)steer=-1;else if(steer===-1)steer=0});hold('right',v=>{if(v)steer=1;else if(steer===1)steer=0});
